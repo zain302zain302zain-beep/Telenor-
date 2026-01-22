@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Telenor Pro Offer</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+    /* --- GLOBAL --- */
+    :root {
+        --primary: #00A8E8;
+        --gold: #FFD700;
+        --bg: #e0e5ec;
+        --dark: #2c3e50;
+        --success: #27ae60;
+        --danger: #e74c3c;
+        --warning: #f39c12;
+    }
+
+    body {
+        margin: 0;
+        font-family: 'Roboto', sans-serif;
+        background: var(--bg);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ===========================
+       1. USER PANEL (SIM STYLE)
+    =========================== */
+    .sim-card {
+        width: 100%; max-width: 360px;
+        background: #fff;
+        border-radius: 20px; border-bottom-right-radius: 60px;
+        box-shadow: 15px 15px 30px #bebebe, -15px -15px 30px #ffffff;
+        position: relative; overflow: hidden; min-height: 580px;
+        display: flex; flex-direction: column; margin-bottom: 20px;
+    }
+
+    .chip {
+        width: 80px; height: 60px;
+        background: linear-gradient(135deg, #fceabb 0%, #f8b500 50%, #fceabb 100%);
+        margin: 30px auto 10px; border-radius: 8px; border: 2px solid #d4af37;
+        position: relative;
+    }
+    .chip span { position: absolute; background: rgba(0,0,0,0.15); }
+    
+    .header-text {
+        text-align: center; color: var(--primary); font-size: 24px; font-weight: 800;
+        margin-bottom: 20px;
+    }
+
+    .box { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+
+    input {
+        width: 100%; padding: 14px; margin-top: 5px; margin-bottom: 15px;
+        border: 2px solid #eee; border-radius: 10px; background: #fafafa;
+        font-size: 16px; box-sizing: border-box;
+    }
+    input:focus { outline: none; border-color: var(--primary); background: white; }
+    label { font-size: 13px; font-weight: bold; color: #555; }
+
+    .btn-action {
+        width: 100%; padding: 16px; background: var(--primary); color: white;
+        border: none; border-radius: 10px; font-size: 18px; font-weight: bold;
+        cursor: pointer; box-shadow: 0 5px 15px rgba(0, 168, 232, 0.3);
+    }
+    
+    .circle-res {
+        width: 150px; height: 150px;
+        border: 8px solid var(--primary); border-radius: 50%;
+        margin: 10px auto; display: flex; flex-direction: column;
+        justify-content: center; align-items: center;
+        font-size: 36px; font-weight: 900; color: var(--primary);
+    }
+
+    .wa-btn {
+        background: #25D366; color: white; width: 100%; padding: 14px;
+        border: none; border-radius: 50px; font-size: 16px; font-weight: bold;
+        display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+    }
+
+    .footer-txt { text-align: center; padding: 15px; font-size: 12px; color: #aaa; margin-top: auto; }
+
+    /* ===========================
+       2. PRO ADMIN PANEL
+    =========================== */
+    .admin-full {
+        position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        background: #f4f6f9; z-index: 200; display: flex; flex-direction: column;
+    }
+
+    .admin-nav {
+        background: #343a40; color: white; padding: 15px 20px;
+        display: flex; justify-content: space-between; align-items: center;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    
+    /* Stats Cards */
+    .stats-row {
+        display: flex; gap: 10px; padding: 15px;
+        overflow-x: auto;
+    }
+    .stat-card {
+        flex: 1; background: white; padding: 15px; border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05); text-align: center; min-width: 100px;
+    }
+    .stat-num { font-size: 24px; font-weight: bold; color: var(--dark); display: block; }
+    .stat-label { font-size: 12px; color: #777; text-transform: uppercase; }
+
+    /* Table */
+    .table-container { flex: 1; overflow-y: auto; padding: 0 15px; }
+    table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; }
+    th { background: #343a40; color: white; padding: 12px; text-align: left; font-size: 13px; }
+    td { padding: 12px; border-bottom: 1px solid #eee; font-size: 14px; vertical-align: middle; }
+    
+    /* Status Badges */
+    .badge { padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; color: white; }
+    .bg-pending { background: var(--warning); }
+    .bg-approved { background: var(--success); }
+    .bg-rejected { background: var(--danger); }
+
+    /* Action Buttons */
+    .btn-sm { padding: 5px 8px; border: none; border-radius: 4px; cursor: pointer; color: white; font-size: 12px; margin-right: 2px; }
+    .btn-approve { background: var(--success); }
+    .btn-reject { background: var(--danger); }
+    .btn-del { background: #999; }
+
+    .login-wrapper {
+        display: flex; justify-content: center; align-items: center; height: 100%; background: #343a40;
+    }
+    .login-card { background: white; padding: 30px; border-radius: 10px; text-align: center; width: 300px; }
+
+</style>
+</head>
+<body>
+
+    <!-- USER PANEL (SIM CARD) -->
+    <div id="userPanel" class="sim-card">
+        <div class="chip">
+            <span style="width:100%; height:1px; top:50%; left:0;"></span>
+            <span style="width:1px; height:100%; top:0; left:33%;"></span>
+            <span style="width:1px; height:100%; top:0; left:66%;"></span>
+        </div>
+        <div class="header-text">My Telenor Gift</div>
+
+        <!-- PAGE 1 -->
+        <div id="p1" class="box">
+            <p style="text-align:center; color:#666; font-size:14px;">Enter Details to Receive 10 GB</p>
+            
+            <label>Name</label>
+            <input type="text" id="uName" placeholder="Full Name">
+            
+            <label>Number</label>
+            <input type="tel" id="uNum" placeholder="03xxxxxxxxx">
+            
+            <button class="btn-action" onclick="submitUser()">ACCEPT</button>
+        </div>
+
+        <!-- PAGE 2 -->
+        <div id="p2" class="box hidden">
+            <div style="text-align:center; animation: fadeIn 0.5s;">
+                <h3 style="color:#27ae60; margin:0;">Congratulations!</h3>
+                <div class="circle-res">10 GB <span style="font-size:14px; font-weight:normal; color:#666;">Data</span></div>
+                
+                <p style="font-size:13px; color:#555;">Invite 10 Friends to Unlock</p>
+
+                <!-- Progress -->
+                <div style="background:#eee; height:12px; border-radius:6px; margin:10px 0; overflow:hidden;">
+                    <div id="bar" style="background:#FFD700; width:0%; height:100%; transition:0.3s;"></div>
+                </div>
+
+                <button class="wa-btn" onclick="sendInvite()">
+                    <svg width="20" height="20" fill="white" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+                    Invite on WhatsApp
+                </button>
+                <p id="invStats" style="font-size:12px; color:red; margin-top:5px; font-weight:bold;">10 Invites Left</p>
+            </div>
+        </div>
+
+        <div class="footer-txt">Telenor Free Gift 10 GB</div>
+    </div>
+
+    <!-- ADMIN LINK -->
+    <div style="margin-top:20px; font-size:12px; color:#999; cursor:pointer;" onclick="openAdmin()">Admin Login</div>
+
+
+    <!-- =========================
+         ADMIN PANEL (FULL)
+    ========================= -->
+    <div id="adminPanel" class="admin-full hidden">
+        
+        <!-- Login -->
+        <div id="admLogin" class="login-wrapper">
+            <div class="login-card">
+                <h3>Admin Portal</h3>
+                <input type="password" id="admPass" placeholder="Password" style="text-align:center;">
+                <button class="btn-action" onclick="checkAuth()">LOGIN</button>
+                <p onclick="closeAdmin()" style="cursor:pointer; font-size:12px; color:#aaa; margin-top:10px;">Go Back</p>
+            </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="admDash" class="hidden" style="display:flex; flex-direction:column; height:100%;">
+            <div class="admin-nav">
+                <span style="font-weight:bold; font-size:18px;">Admin Control</span>
+                <button onclick="logout()" style="background:#e74c3c; color:white; border:none; padding:5px 10px; cursor:pointer;">Logout</button>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-row">
+                <div class="stat-card">
+                    <span class="stat-num" id="totalCnt">0</span>
+                    <span class="stat-label">Total</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-num" id="pendingCnt" style="color:#f39c12">0</span>
+                    <span class="stat-label">Pending</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-num" id="apprCnt" style="color:#27ae60">0</span>
+                    <span class="stat-label">Approved</span>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="table-container">
+                <table id="userTable">
+                    <thead>
+                        <tr>
+                            <th>User Details</th>
+                            <th>Invites</th>
+                            <th>Status / Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Data Loads Here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // --- SETTINGS ---
+    const TARGET = 10;
+    const PASS = "admin";
+    
+    // --- USER LOGIC ---
+    let currentUserId = null;
+
+    function submitUser() {
+        let name = document.getElementById('uName').value;
+        let num = document.getElementById('uNum').value;
+
+        if(!name || !num) { alert("Please fill details"); return; }
+
+        // Create ID and Save initial data
+        let id = Date.now();
+        currentUserId = id; // Store ID to track invites
+        
+        saveToDB(id, name, num, 0, "Pending");
+
+        document.getElementById('p1').classList.add('hidden');
+        document.getElementById('p2').classList.remove('hidden');
+    }
+
+    function sendInvite() {
+        if(!currentUserId) return; // Safety check
+
+        // 1. Get current data
+        let db = getDB();
+        let userIndex = db.findIndex(u => u.id === currentUserId);
+        
+        if(userIndex !== -1) {
+            // 2. Increment invite count
+            db[userIndex].invites += 1;
+            
+            // 3. Update UI
+            let count = db[userIndex].invites;
+            let percent = (count / TARGET) * 100;
+            if(percent > 100) percent = 100;
+            
+            document.getElementById('bar').style.width = percent + "%";
+            
+            let left = TARGET - count;
+            if(left <= 0) {
+                document.getElementById('invStats').innerHTML = "<span style='color:green'>Wait for Approval</span>";
+            } else {
+                document.getElementById('invStats').innerText = left + " Invites Left";
+            }
+
+            // 4. Save to DB (So Admin sees it)
+            localStorage.setItem('pro_users_db', JSON.stringify(db));
+        }
+
+        // 5. Open WhatsApp
+        let txt = "Get Free 10GB Telenor Data! Click here: http://bit.ly/offer";
+        window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
+    }
+
+    // --- DB HELPERS ---
+    function getDB() {
+        return JSON.parse(localStorage.getItem('pro_users_db')) || [];
+    }
+
+    function saveToDB(id, name, phone, invites, status) {
+        let db = getDB();
+        db.push({ id, name, phone, invites, status });
+        localStorage.setItem('pro_users_db', JSON.stringify(db));
+    }
+
+    // --- ADMIN LOGIC ---
+    function openAdmin() {
+        document.getElementById('userPanel').classList.add('hidden');
+        document.getElementById('adminPanel').classList.remove('hidden');
+    }
+
+    function closeAdmin() {
+        document.getElementById('adminPanel').classList.add('hidden');
+        document.getElementById('userPanel').classList.remove('hidden');
+    }
+
+    function checkAuth() {
+        if(document.getElementById('admPass').value === PASS) {
+            document.getElementById('admLogin').classList.add('hidden');
+            document.getElementById('admDash').classList.remove('hidden');
+            renderAdmin();
+        } else {
+            alert("Wrong Password");
+        }
+    }
+
+    function logout() {
+        document.getElementById('admDash').classList.add('hidden');
+        document.getElementById('admLogin').classList.remove('hidden');
+        document.getElementById('admPass').value = "";
+    }
+
+    function renderAdmin() {
+        let db = getDB();
+        let tbody = document.getElementById('tableBody');
+        tbody.innerHTML = "";
+
+        // Counters
+        document.getElementById('totalCnt').innerText = db.length;
+        document.getElementById('pendingCnt').innerText = db.filter(u => u.status === 'Pending').length;
+        document.getElementById('apprCnt').innerText = db.filter(u => u.status === 'Approved').length;
+
+        // Render Table (Newest First)
+        db.slice().reverse().forEach(u => {
+            // Determine badge class
+            let badgeClass = u.status === 'Approved' ? 'bg-approved' : (u.status === 'Rejected' ? 'bg-rejected' : 'bg-pending');
+
+            let tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>
+                    <b>${u.name}</b><br>
+                    <small style="color:#00A8E8">${u.phone}</small>
+                </td>
+                <td style="text-align:center;">
+                    <b style="font-size:16px;">${u.invites}</b> / 10
+                </td>
+                <td>
+                    <span class="badge ${badgeClass}">${u.status}</span>
+                    <div style="margin-top:5px;">
+                        <button class="btn-sm btn-approve" onclick="setStatus(${u.id}, 'Approved')">✓</button>
+                        <button class="btn-sm btn-reject" onclick="setStatus(${u.id}, 'Rejected')">✕</button>
+                        <button class="btn-sm btn-del" onclick="delUser(${u.id})">Del</button>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function setStatus(id, newStatus) {
+        let db = getDB();
+        let idx = db.findIndex(u => u.id === id);
+        if(idx !== -1) {
+            db[idx].status = newStatus;
+            localStorage.setItem('pro_users_db', JSON.stringify(db));
+            renderAdmin(); // Refresh UI
+        }
+    }
+
+    function delUser(id) {
+        if(confirm("Delete this user?")) {
+            let db = getDB();
+            db = db.filter(u => u.id !== id);
+            localStorage.setItem('pro_users_db', JSON.stringify(db));
+            renderAdmin();
+        }
+    }
+
+    // Auto-refresh Admin panel every 5 seconds (to see invites live)
+    setInterval(() => {
+        if(!document.getElementById('admDash').classList.contains('hidden')) {
+            renderAdmin();
+        }
+    }, 5000);
+
+</script>
+
+</body>
+</html>
